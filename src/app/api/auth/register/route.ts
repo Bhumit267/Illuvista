@@ -4,6 +4,10 @@ import User from '@/models/User';
 import { hashPassword } from '@/lib/auth/password';
 import { encrypt } from '@/lib/auth/session';
 
+// Force dynamic rendering since this route uses cookies
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function POST(req: Request) {
     try {
         await dbConnect();
@@ -39,7 +43,7 @@ export async function POST(req: Request) {
         // Create session token
         const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
         const sessionToken = await encrypt({
-            userId: user._id,
+            userId: user._id.toString(),
             email: user.email,
             role: user.role,
             expires,
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
             {
                 message: 'User registered successfully',
                 user: {
-                    id: user._id,
+                    id: user._id.toString(),
                     name: user.name,
                     email: user.email,
                     role: user.role,

@@ -3,6 +3,10 @@ import dbConnect from '@/lib/dbConnect';
 import Order from '@/models/Order';
 import { getSession } from '@/lib/auth/session';
 
+// Force dynamic rendering since this route uses cookies
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET(req: Request) {
     try {
         await dbConnect();

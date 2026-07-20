@@ -13,8 +13,10 @@ export async function middleware(request: NextRequest) {
     const isAdminRoute = pathname.startsWith('/admin');
     const isDashboardRoute = pathname.startsWith('/dashboard'); // Artist Dashboard
     const isAccountRoute = pathname.startsWith('/account'); // Buyer Account
+    const isArtistRoute = pathname.startsWith('/artist'); // Artist page
+    const isBuyerRoute = pathname.startsWith('/buyer'); // Buyer page
 
-    if (isAdminRoute || isDashboardRoute || isAccountRoute) {
+    if (isAdminRoute || isDashboardRoute || isAccountRoute || isArtistRoute || isBuyerRoute) {
         if (!token) {
             return NextResponse.redirect(new URL('/login', request.url));
         }
@@ -37,6 +39,18 @@ export async function middleware(request: NextRequest) {
                 }
             }
 
+            if (isArtistRoute && payload.role !== 'ARTIST' && payload.role !== 'ADMIN') {
+                return NextResponse.redirect(new URL('/account', request.url));
+            }
+
+            if (isBuyerRoute && payload.role !== 'BUYER' && payload.role !== 'ADMIN') {
+                return NextResponse.redirect(new URL('/dashboard', request.url));
+            }
+
+            if (isAccountRoute && payload.role !== 'BUYER' && payload.role !== 'ADMIN') {
+                return NextResponse.redirect(new URL('/dashboard', request.url));
+            }
+
             // Allow access
             return NextResponse.next();
         } catch (error) {
@@ -55,5 +69,7 @@ export const config = {
         '/admin/:path*',
         '/dashboard/:path*',
         '/account/:path*',
+        '/artist/:path*',
+        '/buyer/:path*',
     ],
 };

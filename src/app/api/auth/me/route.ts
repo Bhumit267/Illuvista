@@ -3,6 +3,10 @@ import { getSession } from '@/lib/auth/session';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/models/User';
 
+// Force dynamic rendering since this route uses cookies
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
 export async function GET() {
     try {
         const session = await getSession();
@@ -20,7 +24,7 @@ export async function GET() {
 
         return NextResponse.json({
             user: {
-                id: user._id,
+                id: user._id.toString(),
                 name: user.name,
                 email: user.email,
                 role: user.role,
